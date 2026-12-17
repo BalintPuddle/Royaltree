@@ -1,15 +1,19 @@
 package balintpuddle.io.input;
 
+import balintpuddle.global.MutableFlags;
 import balintpuddle.io.Camera;
 import balintpuddle.io.gui.dialog.SettingsDialog;
+import balintpuddle.io.gui.scenegui.BoxPanel;
 import balintpuddle.io.gui.scenegui.InteractablePanel;
 import balintpuddle.io.gui.GuiHandler;
 import balintpuddle.io.renderer.Renderer;
 import balintpuddle.tree.card.Card;
 import balintpuddle.tree.card.CardSizeTypes;
+import balintpuddle.tree.card.CardTeamAssignments;
 import balintpuddle.tree.card.TreeHandler;
 import balintpuddle.tree.team.TeamHandler;
 import balintpuddle.utils.Vector2i;
+import com.sun.source.tree.Tree;
 
 import javax.swing.*;
 import java.awt.*;
@@ -41,24 +45,53 @@ public class Input implements KeyListener, MouseListener {
         if (e.getKeyChar() == 'w') {
             Renderer.scene.transformAll(0, -MOVE_SPEED);
         }
-        if (e.getKeyChar() == 's') {
+        else if (e.getKeyChar() == 's') {
             Renderer.scene.transformAll(0, MOVE_SPEED);
         }
-        if (e.getKeyChar() == 'a') {
+        else if (e.getKeyChar() == 'a') {
             Renderer.scene.transformAll(-MOVE_SPEED, 0);
         }
-        if (e.getKeyChar() == 'd') {
+        else if (e.getKeyChar() == 'd') {
             Renderer.scene.transformAll(MOVE_SPEED, 0);
         }
 
-        if (e.getKeyChar() == 'e') {
+        else if (e.getKeyChar() == 'e') {
             createCardAtPoint(MouseInfo.getPointerInfo().getLocation());
         }
-        if (e.getKeyChar() == 'c') {
+        else if (e.getKeyChar() == 'c') {
             Renderer.scene.transformAll(-Camera.x, -Camera.y);
         }
-        if (e.getKeyChar() == 't') {
+        else if (e.getKeyChar() == 't') {
             Renderer.window.createDialog("Project Settings", 900, 400, new SettingsDialog(), 1);
+        }
+        else if (e.getKeyChar() == '1') {
+            GuiHandler.setMode(InteractionMode.MOVE);
+        }
+        else if (e.getKeyChar() == '2') {
+            GuiHandler.setMode(InteractionMode.ADD);
+        }
+        else if (e.getKeyChar() == '3') {
+            GuiHandler.setMode(InteractionMode.EDIT);
+        }
+        else if (e.getKeyChar() == '4') {
+            GuiHandler.setMode(InteractionMode.CONNECT);
+        }
+        else if (e.getKeyChar() == '5') {
+            GuiHandler.setMode(InteractionMode.DELETE);
+        }
+        else if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+            if (GuiHandler.getMode() == InteractionMode.CONNECT) {
+                if (connectionPair[0] != null && connectionPair[1] != null) {
+                    connectPairs();
+                }
+            }
+        }
+        else if (e.getKeyCode() == KeyEvent.VK_DELETE) {
+            if (GuiHandler.getMode() == InteractionMode.CONNECT) {
+                if (connectionPair[0] != null && connectionPair[1] != null) {
+                    disconnectPairs();
+                }
+            }
         }
     }
 
@@ -104,20 +137,30 @@ public class Input implements KeyListener, MouseListener {
         else if (GuiHandler.getMode() == InteractionMode.CONNECT) {
             if (e.getButton() == 1) {
                 Component component = Renderer.window.getComponentAt(e.getX(), e.getY());
-                if (component instanceof InteractablePanel) {
-                    selectedComponent = component;
-                    connectionPair[0] = TreeHandler.getCardByPanel((JPanel) selectedComponent);
+                if (connectionPair[0] != null) {
+                    if (connectionPair[1] != null) {
+                        connectPairs();
+                    }
+                    else {
+                        if (component instanceof InteractablePanel) {
+                            selectedComponent = component;
+                            ((BoxPanel) selectedComponent).setHighlighted(true);
+
+                            connectionPair[1] = TreeHandler.getCardByPanel((JPanel) selectedComponent);
+                        }
+                    }
+                }
+                else {
+                    if (component instanceof InteractablePanel) {
+                        selectedComponent = component;
+                        ((BoxPanel) selectedComponent).setHighlighted(true);
+
+                        connectionPair[0] = TreeHandler.getCardByPanel((JPanel) selectedComponent);
+                    }
                 }
             }
             else if (e.getButton() == 3) {
-                Component component = Renderer.window.getComponentAt(e.getX(), e.getY());
-                if (component instanceof InteractablePanel) {
-                    selectedComponent = component;
-                    connectionPair[1] = TreeHandler.getCardByPanel((JPanel) selectedComponent);
-                    TreeHandler.connect(connectionPair[0], connectionPair[1]);
-                    connectionPair[0] = null;
-                    connectionPair[1] = null;
-                }
+                resetPairs();
             }
         }
         else if (GuiHandler.getMode() == InteractionMode.DELETE) {
@@ -153,12 +196,33 @@ public class Input implements KeyListener, MouseListener {
 
     }
 
+    private static void connectPairs() {
+        TreeHandler.connect(connectionPair[0], connectionPair[1]);
+        resetPairs();
+    }
+
+    private static void disconnectPairs() {
+        TreeHandler.disconnect(connectionPair[0], connectionPair[1]);
+        resetPairs();
+    }
+
+    public static void resetPairs() {
+        if (connectionPair[0] != null) {
+            ((BoxPanel) connectionPair[0].getPanel()).setHighlighted(false);
+            connectionPair[0] = null;
+        }
+        if (connectionPair[1] != null) {
+            ((BoxPanel) connectionPair[1].getPanel()).setHighlighted(false);
+            connectionPair[1] = null;
+        }
+    }
+
     private static void createCardAtPoint(Point point) {
         TreeHandler.addCard(
                 Renderer.window.PositionToGrid(new Vector2i(
-                        point.x - Renderer.window.getWindowScrenLocation().x,
-                        point.y - Renderer.window.getWindowScrenLocation().y)),
-                TeamHandler.getdefault(),
+                        point.x - CardSizeTypes.SMALL.x/2 - Renderer.window.getWindowScrenLocation().x,
+                        point.y - CardSizeTypes.SMALL.y/2 - Renderer.window.getWindowScrenLocation().y)),
+                TreeHandler.getTeamMode() == CardTeamAssignments.DEFAULT ? TeamHandler.getdefault() : MutableFlags.lastUsedTeam,
                 CardSizeTypes.SMALL
         );
     }

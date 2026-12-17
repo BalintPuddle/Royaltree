@@ -5,6 +5,7 @@ import balintpuddle.tree.line.Line;
 import balintpuddle.tree.line.LineMode;
 import balintpuddle.tree.line.LineType;
 import balintpuddle.tree.team.Team;
+import balintpuddle.utils.Log;
 import balintpuddle.utils.Vector2i;
 import balintpuddle.utils.Vector4i;
 
@@ -203,21 +204,20 @@ public class TreeHandler {
 
     public static void connect(Card from, Card to) {
         if (from != null && to != null) {
-            if (from.isParentOf(to)) {
-                disconnect(from, to);
-            }
-            else {
+            if (from.getPosition().y >= to.getPosition().y) return;
+
+            if (!from.isParentOf(to)) {
+                Log.info("Connecting from " + from.getId() + " to " + to.getId());
                 from.addChild(to);
             }
         }
         else {
-            System.out.println("ERROR: Failed to connect cards from " + (from==null ? "NULL" : from.getId()) + " to " + (to==null ? "NULL" : to.getId()));
+            Log.warning("Failed to connect cards from " + (from == null ? "NULL" : from.getId()) + " to " + (to == null ? "NULL" : to.getId()));
         }
     }
 
     public static void disconnect(Card from, Card to) {
         from.removeChild(to);
-        removeCardLine(from, to);
     }
 
     public static List<Line> getLines() {
@@ -231,7 +231,8 @@ public class TreeHandler {
                 return line;
             }
         }
-        throw new NoSuchElementException("No such line!");
+        Log.error("TreeHandler tried to get a non existent line: FROM:" + from.getId() + " -> TO:" + to.getId() + " TYPE:" + type.toString() + "\n");
+        return null;
     }
 
     public static LineMode getMode() {

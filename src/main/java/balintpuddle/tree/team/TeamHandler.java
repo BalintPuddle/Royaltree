@@ -1,12 +1,15 @@
 package balintpuddle.tree.team;
 
+import balintpuddle.tree.card.Card;
+import balintpuddle.tree.card.TreeHandler;
+
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class TeamHandler {
     public static List<Team> teams = new ArrayList<>();
-    public static final int LIMIT = 10;
+    public static final int LIMIT = 6;
 
     public static void init() {
         createTeam("Default", Color.BLUE);
@@ -69,6 +72,11 @@ public class TeamHandler {
     }
 
     public static void remove(int index) {
+        for (Card card : TreeHandler.getCards()) {
+            if (card.getTeam() == teams.get(index)) {
+                card.setTeam(getdefault());
+            }
+        }
         teams.remove(index);
     }
 }
