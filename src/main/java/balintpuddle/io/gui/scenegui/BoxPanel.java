@@ -50,11 +50,11 @@ public class BoxPanel extends InteractablePanel {
     public void setHighlighted(boolean highlighted) {
         if (highlighted) {
             this.highlighted = true;
-            setBorder(BorderFactory.createLineBorder(Color.GRAY, 5));
+            setBorder(BorderFactory.createLineBorder(Color.GRAY, 10));
         }
         else {
             this.highlighted = false;
-            setBorder(null);
+            setBorder(BorderFactory.createEmptyBorder(10,10,10,10));
         }
     }
 }

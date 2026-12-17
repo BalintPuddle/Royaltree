@@ -2,6 +2,7 @@ package balintpuddle;
 
 
 import balintpuddle.global.ImmutableFlags;
+import balintpuddle.io.file.AppDirectories;
 import balintpuddle.io.file.ProjectSerializer;
 import balintpuddle.io.renderer.Renderer;
 import balintpuddle.time.Tick;
@@ -29,5 +30,6 @@ public class Main {
         Log.info("ProjectSerializer initialized!");
         Tick.start();
         Log.info("Tick started!");
+        AppDirectories.init();
     }
 }

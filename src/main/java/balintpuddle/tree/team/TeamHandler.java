@@ -9,7 +9,7 @@ import java.util.List;
 
 public class TeamHandler {
     public static List<Team> teams = new ArrayList<>();
-    public static final int LIMIT = 10;
+    public static final int LIMIT = 6;
 
     public static void init() {
         createTeam("Default", Color.BLUE);

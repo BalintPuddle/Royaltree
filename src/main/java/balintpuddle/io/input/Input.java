@@ -3,6 +3,7 @@ package balintpuddle.io.input;
 import balintpuddle.global.MutableFlags;
 import balintpuddle.io.Camera;
 import balintpuddle.io.gui.dialog.SettingsDialog;
+import balintpuddle.io.gui.scenegui.BoxPanel;
 import balintpuddle.io.gui.scenegui.InteractablePanel;
 import balintpuddle.io.gui.GuiHandler;
 import balintpuddle.io.renderer.Renderer;
@@ -65,23 +66,32 @@ public class Input implements KeyListener, MouseListener {
         }
         else if (e.getKeyChar() == '1') {
             GuiHandler.setMode(InteractionMode.MOVE);
-            GuiHandler.toggleButtonVisuals(0);
         }
         else if (e.getKeyChar() == '2') {
             GuiHandler.setMode(InteractionMode.ADD);
-            GuiHandler.toggleButtonVisuals(1);
         }
         else if (e.getKeyChar() == '3') {
             GuiHandler.setMode(InteractionMode.EDIT);
-            GuiHandler.toggleButtonVisuals(2);
         }
         else if (e.getKeyChar() == '4') {
             GuiHandler.setMode(InteractionMode.CONNECT);
-            GuiHandler.toggleButtonVisuals(3);
         }
         else if (e.getKeyChar() == '5') {
             GuiHandler.setMode(InteractionMode.DELETE);
-            GuiHandler.toggleButtonVisuals(4);
+        }
+        else if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+            if (GuiHandler.getMode() == InteractionMode.CONNECT) {
+                if (connectionPair[0] != null && connectionPair[1] != null) {
+                    connectPairs();
+                }
+            }
+        }
+        else if (e.getKeyCode() == KeyEvent.VK_DELETE) {
+            if (GuiHandler.getMode() == InteractionMode.CONNECT) {
+                if (connectionPair[0] != null && connectionPair[1] != null) {
+                    disconnectPairs();
+                }
+            }
         }
     }
 
@@ -127,20 +137,30 @@ public class Input implements KeyListener, MouseListener {
         else if (GuiHandler.getMode() == InteractionMode.CONNECT) {
             if (e.getButton() == 1) {
                 Component component = Renderer.window.getComponentAt(e.getX(), e.getY());
-                if (component instanceof InteractablePanel) {
-                    selectedComponent = component;
-                    connectionPair[0] = TreeHandler.getCardByPanel((JPanel) selectedComponent);
+                if (connectionPair[0] != null) {
+                    if (connectionPair[1] != null) {
+                        connectPairs();
+                    }
+                    else {
+                        if (component instanceof InteractablePanel) {
+                            selectedComponent = component;
+                            ((BoxPanel) selectedComponent).setHighlighted(true);
+
+                            connectionPair[1] = TreeHandler.getCardByPanel((JPanel) selectedComponent);
+                        }
+                    }
+                }
+                else {
+                    if (component instanceof InteractablePanel) {
+                        selectedComponent = component;
+                        ((BoxPanel) selectedComponent).setHighlighted(true);
+
+                        connectionPair[0] = TreeHandler.getCardByPanel((JPanel) selectedComponent);
+                    }
                 }
             }
             else if (e.getButton() == 3) {
-                Component component = Renderer.window.getComponentAt(e.getX(), e.getY());
-                if (component instanceof InteractablePanel) {
-                    selectedComponent = component;
-                    connectionPair[1] = TreeHandler.getCardByPanel((JPanel) selectedComponent);
-                    TreeHandler.connect(connectionPair[0], connectionPair[1]);
-                    connectionPair[0] = null;
-                    connectionPair[1] = null;
-                }
+                resetPairs();
             }
         }
         else if (GuiHandler.getMode() == InteractionMode.DELETE) {
@@ -174,6 +194,27 @@ public class Input implements KeyListener, MouseListener {
     @Override
     public void mouseExited(MouseEvent e) {
 
+    }
+
+    private static void connectPairs() {
+        TreeHandler.connect(connectionPair[0], connectionPair[1]);
+        resetPairs();
+    }
+
+    private static void disconnectPairs() {
+        TreeHandler.disconnect(connectionPair[0], connectionPair[1]);
+        resetPairs();
+    }
+
+    public static void resetPairs() {
+        if (connectionPair[0] != null) {
+            ((BoxPanel) connectionPair[0].getPanel()).setHighlighted(false);
+            connectionPair[0] = null;
+        }
+        if (connectionPair[1] != null) {
+            ((BoxPanel) connectionPair[1].getPanel()).setHighlighted(false);
+            connectionPair[1] = null;
+        }
     }
 
     private static void createCardAtPoint(Point point) {

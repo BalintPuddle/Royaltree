@@ -42,7 +42,9 @@ public class Card extends Entity {
         Renderer.window.addPanel(panel);
         Renderer.window.refresh();
 
-        Log.info("Created new card at (" + panel.getX() + "," + panel.getY() + ")");
+        Log.info("Created new card at S(" + panel.getX() + "," + panel.getY() + ") W"
+                + Renderer.scene.screenToWorldSpace(panel.getX(), panel.getY()) + " G"
+                + Renderer.window.PositionToGrid(Renderer.scene.screenToWorldSpace(panel.getX(), panel.getY())));
     }
 
     public Card(Vector2i position, Team team, Vector2i size) {
@@ -66,7 +68,9 @@ public class Card extends Entity {
         Renderer.window.addPanel(panel);
         Renderer.window.refresh();
 
-        Log.info("Created new card at (" + panel.getX() + "," + panel.getY() + ")");
+        Log.info("Created new card at S(" + panel.getX() + "," + panel.getY() + ") W"
+                + Renderer.scene.screenToWorldSpace(panel.getX(), panel.getY()) + " G"
+                + Renderer.window.PositionToGrid(Renderer.scene.screenToWorldSpace(panel.getX(), panel.getY())));
     }
 
     @Override

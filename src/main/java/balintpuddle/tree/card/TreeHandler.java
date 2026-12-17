@@ -204,10 +204,10 @@ public class TreeHandler {
 
     public static void connect(Card from, Card to) {
         if (from != null && to != null) {
-            if (from.isParentOf(to)) {
-                disconnect(from, to);
-            }
-            else {
+            if (from.getPosition().y >= to.getPosition().y) return;
+
+            if (!from.isParentOf(to)) {
+                Log.info("Connecting from " + from.getId() + " to " + to.getId());
                 from.addChild(to);
             }
         }
@@ -218,7 +218,6 @@ public class TreeHandler {
 
     public static void disconnect(Card from, Card to) {
         from.removeChild(to);
-        removeCardLine(from, to);
     }
 
     public static List<Line> getLines() {
@@ -232,7 +231,7 @@ public class TreeHandler {
                 return line;
             }
         }
-        Log.error("No such line: " + from.getId() + " -> " + to.getId());
+        Log.error("TreeHandler tried to get a non existent line: FROM:" + from.getId() + " -> TO:" + to.getId() + " TYPE:" + type.toString() + "\n");
         return null;
     }
 

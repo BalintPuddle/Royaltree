@@ -1,6 +1,7 @@
 package balintpuddle.io.gui;
 
 import balintpuddle.io.gui.dialog.CardDialog;
+import balintpuddle.io.input.Input;
 import balintpuddle.io.input.InteractionMode;
 import balintpuddle.io.renderer.Renderer;
 import balintpuddle.tree.card.Card;
@@ -69,31 +70,26 @@ public class GuiHandler {
 
         moveButton.addActionListener(_ -> {
             setMode(InteractionMode.MOVE);
-            toggleButtonVisuals(0);
             Log.info("-> INTERACTION MODE: MOVE");
         });
 
         addButton.addActionListener(_ -> {
             setMode(InteractionMode.ADD);
-            toggleButtonVisuals(1);
             Log.info("-> INTERACTION MODE: ADD");
         });
 
         editButton.addActionListener(_ -> {
             setMode(InteractionMode.EDIT);
-            toggleButtonVisuals(2);
             Log.info("-> INTERACTION MODE: EDIT");
         });
 
         connectionButton.addActionListener(_ -> {
             setMode(InteractionMode.CONNECT);
-            toggleButtonVisuals(3);
             Log.info("-> INTERACTION MODE: CONNECT");
         });
 
         deleteButton.addActionListener(_ -> {
             setMode(InteractionMode.DELETE);
-            toggleButtonVisuals(4);
             Log.info("-> INTERACTION MODE: DELETE");
         });
 
@@ -147,6 +143,8 @@ public class GuiHandler {
 
     public static void setMode(InteractionMode mode) {
         GuiHandler.mode = mode;
+        toggleButtonVisuals(mode.ordinal());
+        Input.resetPairs();
     }
 
     public static void toggleButtonVisuals(int index) {
