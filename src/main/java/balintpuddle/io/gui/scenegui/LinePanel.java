@@ -1,6 +1,6 @@
 package balintpuddle.io.gui.scenegui;
 
-import balintpuddle.utils.Vector4i;
+import balintpuddle.math.Vector4i;
 
 import javax.swing.*;
 import java.awt.*;

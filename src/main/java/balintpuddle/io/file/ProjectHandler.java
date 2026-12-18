@@ -1,22 +1,18 @@
 package balintpuddle.io.file;
 
 import balintpuddle.global.MutableFlags;
-import balintpuddle.io.gui.GuiHandler;
 import balintpuddle.io.renderer.Renderer;
 import balintpuddle.scene.Scene;
 import balintpuddle.tree.card.Card;
 import balintpuddle.tree.card.CardSizeTypes;
 import balintpuddle.tree.card.TreeHandler;
-import balintpuddle.tree.team.Team;
 import balintpuddle.tree.team.TeamHandler;
-import balintpuddle.utils.Vector2i;
 
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Path;
 
 public class ProjectHandler {
     //TODO: Atomic saving implementation

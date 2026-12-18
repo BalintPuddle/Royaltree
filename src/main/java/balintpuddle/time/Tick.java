@@ -8,8 +8,6 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 public class Tick {
-    private static int count;
-
     public static void start() {
         Timer timer = new Timer();
         TimerTask task = new TimerTask() {
@@ -19,7 +17,7 @@ public class Tick {
             }
         };
 
-        timer.schedule(task, 0, 1);
+        timer.schedule(task, 0, 10);
     }
 
     public static void everyTick() {

@@ -1,6 +1,6 @@
 package balintpuddle.scene;
 
-import balintpuddle.utils.Vector2i;
+import balintpuddle.math.Vector2i;
 
 import javax.swing.*;
 

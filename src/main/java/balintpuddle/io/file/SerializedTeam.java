@@ -1,9 +1,6 @@
 package balintpuddle.io.file;
 
 import balintpuddle.tree.team.Team;
-import balintpuddle.utils.Vector3i;
-
-import java.awt.*;
 
 public class SerializedTeam {
     private int id;

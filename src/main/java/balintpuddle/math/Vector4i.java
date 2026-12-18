@@ -1,4 +1,4 @@
-package balintpuddle.utils;
+package balintpuddle.math;
 
 public class Vector4i {
     public int x, y, z, w;

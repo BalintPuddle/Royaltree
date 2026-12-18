@@ -1,7 +1,7 @@
 package balintpuddle.io.gui.scenegui;
 
 import balintpuddle.tree.card.CardSizeTypes;
-import balintpuddle.utils.Vector2i;
+import balintpuddle.math.Vector2i;
 
 import javax.swing.*;
 import java.awt.*;

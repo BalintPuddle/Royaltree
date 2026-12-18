@@ -4,32 +4,36 @@ package balintpuddle;
 import balintpuddle.global.ImmutableFlags;
 import balintpuddle.io.file.AppDirectories;
 import balintpuddle.io.file.ProjectSerializer;
+import balintpuddle.io.gui.dialog.SettingsDialog;
 import balintpuddle.io.renderer.Renderer;
 import balintpuddle.time.Tick;
 import balintpuddle.tree.card.TreeHandler;
 import balintpuddle.tree.team.TeamHandler;
-import balintpuddle.utils.Log;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Main {
+    private static final Logger log = LoggerFactory.getLogger(Main.class);
+
     public static void main(String[] args) {
-        Log.info("STARTING initialization");
+        log.info("STARTING initialization");
         init();
-        Log.info("Successfully FINISHED initialization!");
-        Log.info("Running version: " + ImmutableFlags.VERSION);
-        Log.info("Resolution: " + Renderer.window.getFrame().getWidth() + "x" + Renderer.window.getFrame().getHeight());
+        log.info("Successfully FINISHED initialization!");
+        log.info("Running version: " + ImmutableFlags.VERSION);
+        log.info("Resolution: " + Renderer.window.getFrame().getWidth() + "x" + Renderer.window.getFrame().getHeight());
     }
 
     public static void init() {
         Renderer.render();
-        Log.info("Renderer initialized!");
+        log.info("Renderer initialized!");
         TeamHandler.init();
-        Log.info("TeamHandler initialized!");
+        log.info("TeamHandler initialized!");
         TreeHandler.init();
-        Log.info("TreeHandler initialized!");
+        log.info("TreeHandler initialized!");
         ProjectSerializer.init();
-        Log.info("ProjectSerializer initialized!");
+        log.info("ProjectSerializer initialized!");
         Tick.start();
-        Log.info("Tick started!");
+        log.info("Tick started!");
         AppDirectories.init();
     }
 }

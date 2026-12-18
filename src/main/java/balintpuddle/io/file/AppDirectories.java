@@ -1,7 +1,5 @@
 package balintpuddle.io.file;
 
-import balintpuddle.utils.Log;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
