@@ -1,17 +1,18 @@
 package balintpuddle.io.gui;
 
+import balintpuddle.Main;
 import balintpuddle.io.gui.dialog.CardDialog;
 import balintpuddle.io.input.Input;
 import balintpuddle.io.input.InteractionMode;
 import balintpuddle.io.renderer.Renderer;
 import balintpuddle.tree.card.Card;
-import balintpuddle.utils.Log;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import java.io.FileNotFoundException;
 import java.net.URL;
 import java.util.ArrayList;
 
@@ -22,6 +23,7 @@ public class GuiHandler {
     private static JButton moveButton, addButton, editButton, connectionButton, deleteButton;
 
     private static InteractionMode mode;
+    private static final Logger log = LoggerFactory.getLogger(Main.class);
 
     public static void init() {
         sidebar = new GuiPanel();
@@ -52,9 +54,11 @@ public class GuiHandler {
         if (sidebar != null) { //Sometimes this gets called before its initialized so it has to be null checked
             sidebar.setSize(newHeight/15, newHeight/3);
         }
-        cordsLabel.setLocation(newHeight/51, (int) (newHeight * 0.90));
-        cordsLabel.setFont(new Font("Arial", Font.BOLD, newHeight/50));
-        cordsLabel.setSize(newWidth/15, newHeight/15);
+        if (cordsLabel != null) { //Sometimes this gets called before its initialized so it has to be null checked
+            cordsLabel.setLocation(newHeight/51, (int) (newHeight * 0.90));
+            cordsLabel.setFont(new Font("Arial", Font.BOLD, newHeight/50));
+            cordsLabel.setSize(newWidth/15, newHeight/15);
+        }
     }
 
     private static void addButtons(GuiPanel toolpanel) {
@@ -70,27 +74,27 @@ public class GuiHandler {
 
         moveButton.addActionListener(_ -> {
             setMode(InteractionMode.MOVE);
-            Log.info("-> INTERACTION MODE: MOVE");
+            log.info("-> INTERACTION MODE: MOVE");
         });
 
         addButton.addActionListener(_ -> {
             setMode(InteractionMode.ADD);
-            Log.info("-> INTERACTION MODE: ADD");
+            log.info("-> INTERACTION MODE: ADD");
         });
 
         editButton.addActionListener(_ -> {
             setMode(InteractionMode.EDIT);
-            Log.info("-> INTERACTION MODE: EDIT");
+            log.info("-> INTERACTION MODE: EDIT");
         });
 
         connectionButton.addActionListener(_ -> {
             setMode(InteractionMode.CONNECT);
-            Log.info("-> INTERACTION MODE: CONNECT");
+            log.info("-> INTERACTION MODE: CONNECT");
         });
 
         deleteButton.addActionListener(_ -> {
             setMode(InteractionMode.DELETE);
-            Log.info("-> INTERACTION MODE: DELETE");
+            log.info("-> INTERACTION MODE: DELETE");
         });
 
         toolpanel.add(moveButton);
@@ -115,7 +119,7 @@ public class GuiHandler {
             button.setIcon(new ImageIcon(scaled));
         }
         else {
-            Log.error("Could not find button icon with path: " + iconpath);
+            log.error("Could not find button icon with path: " + iconpath);
         }
         buttons.add(button);
 

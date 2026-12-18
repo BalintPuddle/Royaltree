@@ -5,15 +5,16 @@ import balintpuddle.tree.line.Line;
 import balintpuddle.tree.line.LineMode;
 import balintpuddle.tree.line.LineType;
 import balintpuddle.tree.team.Team;
-import balintpuddle.utils.Log;
-import balintpuddle.utils.Vector2i;
-import balintpuddle.utils.Vector4i;
+import balintpuddle.math.Location;
+import balintpuddle.math.Vector2i;
+import balintpuddle.math.Vector4i;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 public class TreeHandler {
     private static List<Card> cards = new ArrayList<>();
@@ -21,24 +22,25 @@ public class TreeHandler {
     private static LineMode mode = LineMode.HIGH_CENTER;
     private static String yearFormat;
     private static CardTeamAssignments teamMode;
+    private static final Logger log = LoggerFactory.getLogger(TreeHandler.class);
 
     public static void init() {
         yearFormat = "AD";
         teamMode = CardTeamAssignments.DEFAULT;
     }
 
-    public static void addCard(String id, Vector2i gridPosition, Team team) {
+    public static void addCard(String id, Location gridPosition, Team team) {
         Card card = new Card(Renderer.window.GridToPosition(gridPosition), team);
         cards.add(card);
     }
 
-    public static void addCard(Vector2i gridPosition, Team team, Vector2i size) {
+    public static void addCard(Location gridPosition, Team team, Vector2i size) {
         Card card = new Card(Renderer.window.GridToPosition(gridPosition), team, size);
         cards.add(card);
         Renderer.window.refresh();
     }
 
-    public static Card createCard(Vector2i gridPosition, Team team, Vector2i size) { //Same as add card but this one returns the card
+    public static Card createCard(Location gridPosition, Team team, Vector2i size) { //Same as add card but this one returns the card
         Card card = new Card(Renderer.window.GridToPosition(gridPosition), team, size);
         cards.add(card);
         Renderer.window.refresh();
@@ -204,15 +206,15 @@ public class TreeHandler {
 
     public static void connect(Card from, Card to) {
         if (from != null && to != null) {
-            if (from.getPosition().y >= to.getPosition().y) return;
-
-            if (!from.isParentOf(to)) {
-                Log.info("Connecting from " + from.getId() + " to " + to.getId());
-                from.addChild(to);
+            if (from.getPosition().y + from.getPanel().getHeight()/2 < to.getPosition().y - to.getPanel().getHeight()/2) {
+                if (!from.isParentOf(to)) {
+                    log.info("Connecting from " + from.getId() + " to " + to.getId());
+                    from.addChild(to);
+                }
             }
         }
         else {
-            Log.warning("Failed to connect cards from " + (from == null ? "NULL" : from.getId()) + " to " + (to == null ? "NULL" : to.getId()));
+            log.warn("Failed to connect cards from " + (from == null ? "NULL" : from.getId()) + " to " + (to == null ? "NULL" : to.getId()));
         }
     }
 
@@ -231,7 +233,7 @@ public class TreeHandler {
                 return line;
             }
         }
-        Log.error("TreeHandler tried to get a non existent line: FROM:" + from.getId() + " -> TO:" + to.getId() + " TYPE:" + type.toString() + "\n");
+        log.error("TreeHandler tried to get a non existent line: FROM:{} -> TO:{} TYPE:{}\n", from.getId(), to.getId(), type.toString());
         return null;
     }
 

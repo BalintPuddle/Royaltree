@@ -5,8 +5,8 @@ import balintpuddle.io.renderer.Renderer;
 import balintpuddle.scene.Entity;
 import balintpuddle.tree.card.TreeHandler;
 import balintpuddle.tree.card.Card;
-import balintpuddle.utils.Vector2i;
-import balintpuddle.utils.Vector4i;
+import balintpuddle.math.Vector2i;
+import balintpuddle.math.Vector4i;
 
 import javax.swing.*;
 import java.awt.*;

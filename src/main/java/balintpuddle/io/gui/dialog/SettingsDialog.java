@@ -9,7 +9,8 @@ import balintpuddle.tree.card.TreeHandler;
 import balintpuddle.tree.line.LineMode;
 import balintpuddle.tree.team.Team;
 import balintpuddle.tree.team.TeamHandler;
-import balintpuddle.utils.Log;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import java.awt.*;
@@ -23,6 +24,7 @@ public class SettingsDialog implements iDialogInfo {
     private Color currentColor;
     private JComboBox lineModesBox;
     private JComboBox<String> newCardTeamBehaviour;
+    private static final Logger log = LoggerFactory.getLogger(SettingsDialog.class);
 
     @Override
     public <T> void create(JPanel panel, T modifiable) {
@@ -39,20 +41,20 @@ public class SettingsDialog implements iDialogInfo {
 
         JButton generalbtn = new JButton("General");
         generalbtn.addActionListener(_ -> {
-            Log.info("Settings: Building 'General' page");
+            log.info("Settings: Building 'General' page");
             page = 0;
             buildPage(0, content);
         });
 
         JButton teamsbtn = new JButton("Teams");
         teamsbtn.addActionListener(_ -> {
-            Log.info("Settings: Building 'Teams' page");
+            log.info("Settings: Building 'Teams' page");
             page = 1;
             buildPage(1, content);
         });
         JButton linesbtn = new JButton("Lines");
         linesbtn.addActionListener(_ -> {
-            Log.info("Settings: Building 'Lines' page");
+            log.info("Settings: Building 'Lines' page");
             page = 2;
             buildPage(2, content);
         });

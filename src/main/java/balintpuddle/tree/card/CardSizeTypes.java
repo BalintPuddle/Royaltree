@@ -1,6 +1,6 @@
 package balintpuddle.tree.card;
 
-import balintpuddle.utils.Vector2i;
+import balintpuddle.math.Vector2i;
 
 public class CardSizeTypes {
     public static final Vector2i SMALL = new Vector2i(250, 150);

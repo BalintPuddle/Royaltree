@@ -5,8 +5,9 @@ import balintpuddle.io.renderer.Renderer;
 import balintpuddle.scene.Entity;
 import balintpuddle.tree.line.LineMode;
 import balintpuddle.tree.team.Team;
-import balintpuddle.utils.Log;
-import balintpuddle.utils.Vector2i;
+import balintpuddle.math.Vector2i;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import java.util.ArrayList;
@@ -20,6 +21,8 @@ public class Card extends Entity {
 
     private String header;
     private Duration duration;
+
+    private static final Logger log = LoggerFactory.getLogger(Card.class);
 
     public Card(Vector2i position, Team team) {
         super(position);
@@ -42,7 +45,7 @@ public class Card extends Entity {
         Renderer.window.addPanel(panel);
         Renderer.window.refresh();
 
-        Log.info("Created new card at S(" + panel.getX() + "," + panel.getY() + ") W"
+        log.info("Created new card at S(" + panel.getX() + "," + panel.getY() + ") W"
                 + Renderer.scene.screenToWorldSpace(panel.getX(), panel.getY()) + " G"
                 + Renderer.window.PositionToGrid(Renderer.scene.screenToWorldSpace(panel.getX(), panel.getY())));
     }
@@ -68,7 +71,7 @@ public class Card extends Entity {
         Renderer.window.addPanel(panel);
         Renderer.window.refresh();
 
-        Log.info("Created new card at S(" + panel.getX() + "," + panel.getY() + ") W"
+        log.info("Created new card at S(" + panel.getX() + "," + panel.getY() + ") W"
                 + Renderer.scene.screenToWorldSpace(panel.getX(), panel.getY()) + " G"
                 + Renderer.window.PositionToGrid(Renderer.scene.screenToWorldSpace(panel.getX(), panel.getY())));
     }

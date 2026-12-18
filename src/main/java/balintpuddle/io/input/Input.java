@@ -12,8 +12,7 @@ import balintpuddle.tree.card.CardSizeTypes;
 import balintpuddle.tree.card.CardTeamAssignments;
 import balintpuddle.tree.card.TreeHandler;
 import balintpuddle.tree.team.TeamHandler;
-import balintpuddle.utils.Vector2i;
-import com.sun.source.tree.Tree;
+import balintpuddle.math.Vector2i;
 
 import javax.swing.*;
 import java.awt.*;
@@ -63,6 +62,22 @@ public class Input implements KeyListener, MouseListener {
         }
         else if (e.getKeyChar() == 't') {
             Renderer.window.createDialog("Project Settings", 900, 400, new SettingsDialog(), 1);
+        }
+        else if (e.getKeyChar() == 'n') {
+            if (TreeHandler.getCount() > 0) {
+                int maxDistance = 0;
+                Card nearest = null;
+                for (Card card : TreeHandler.getCards()) {
+                    int distance = (new Vector2i(card.getPosition().x - Camera.x, card.getPosition().y - Camera.y)).magnitude();
+                    if (distance > maxDistance) {
+                        maxDistance = distance;
+                        nearest = card;
+                    }
+                }
+                Renderer.scene.transformAll(
+                        nearest.getPosition().x - Renderer.window.getWidth()/2,
+                        nearest.getPosition().y - Renderer.window.getHeight()/2);
+            }
         }
         else if (e.getKeyChar() == '1') {
             GuiHandler.setMode(InteractionMode.MOVE);
@@ -219,9 +234,9 @@ public class Input implements KeyListener, MouseListener {
 
     private static void createCardAtPoint(Point point) {
         TreeHandler.addCard(
-                Renderer.window.PositionToGrid(new Vector2i(
+                Renderer.window.PositionToGrid(Renderer.scene.screenToWorldSpace(new Vector2i(
                         point.x - CardSizeTypes.SMALL.x/2 - Renderer.window.getWindowScrenLocation().x,
-                        point.y - CardSizeTypes.SMALL.y/2 - Renderer.window.getWindowScrenLocation().y)),
+                        point.y - CardSizeTypes.SMALL.y/2 - Renderer.window.getWindowScrenLocation().y))),
                 TreeHandler.getTeamMode() == CardTeamAssignments.DEFAULT ? TeamHandler.getdefault() : MutableFlags.lastUsedTeam,
                 CardSizeTypes.SMALL
         );
