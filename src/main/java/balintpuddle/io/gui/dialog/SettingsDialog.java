@@ -4,6 +4,7 @@ import balintpuddle.io.gui.menu.OptionPanel;
 import balintpuddle.io.gui.menu.TeamPanel;
 import balintpuddle.io.renderer.Renderer;
 import balintpuddle.io.renderer.WindowPanel;
+import balintpuddle.math.Vector2i;
 import balintpuddle.tree.card.CardTeamAssignments;
 import balintpuddle.tree.card.TreeHandler;
 import balintpuddle.tree.line.LineMode;
@@ -114,7 +115,9 @@ public class SettingsDialog implements iDialogInfo {
                 panel.add(options);
 
                 options.get(0).add(new JLabel("Grid Size:"));
-                gridfield = new JTextField(String.valueOf(Renderer.window.getGridSize()), 15);
+                gridfield = new JTextField(15);
+                gridfield.setDocument(new NumberDocument(3, new Vector2i(1, 500)));
+                gridfield.setText(String.valueOf(Renderer.window.getGridSize()));
                 options.get(0).add(gridfield);
 
                 showgrid = new JCheckBox("Show grid", Renderer.window.isGridShowing());
@@ -126,7 +129,9 @@ public class SettingsDialog implements iDialogInfo {
                 options.get(2).add(newCardTeamBehaviour);
 
                 options.get(3).add(new JLabel("Year format:"));
-                timesuffixfield = new JTextField(TreeHandler.getYearFormat(), 15);
+                timesuffixfield = new JTextField(15);
+                timesuffixfield.setDocument(new TextDocument(10));
+                timesuffixfield.setText(TreeHandler.getYearFormat());
                 options.get(3).add(timesuffixfield);
 
 
@@ -257,6 +262,7 @@ public class SettingsDialog implements iDialogInfo {
             JPanel propName = new JPanel(new FlowLayout(FlowLayout.LEFT));
             propName.add(new JLabel("Name:"));
             namefield = new JTextField(20);
+            namefield.setDocument(new TextDocument(25));
             namefield.setText(TeamHandler.get(teamselector).getName());
             propName.add(namefield);
             properties.add(propName, BorderLayout.CENTER);

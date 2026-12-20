@@ -17,12 +17,16 @@ public class Tick {
             }
         };
 
-        timer.schedule(task, 0, 10);
+        timer.schedule(task, 0, 20);
     }
 
     public static void everyTick() {
+        Input.checkKeys();
         if (Input.dragging) {
             Input.moveComponentToMouse();
+        }
+        else if (Input.panning) {
+            Input.panToMouse();
         }
         GuiHandler.cordsLabel.setText(Camera.x + " " + Camera.y);
     }

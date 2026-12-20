@@ -52,7 +52,6 @@ public class Window {
         showGrid = true;
         frame.setContentPane(new WindowPanel(grid_size, frame.getWidth()));
         container = frame.getContentPane();
-        frame.requestFocus();
 
         frame.addComponentListener(new ComponentAdapter() {
             @Override
@@ -70,11 +69,11 @@ public class Window {
             }
         });
 
-        getScrenResolution();
         DialogStrings.init();
+        frame.requestFocus();
     }
 
-    private Dimension getScrenResolution() {
+    public Dimension getScrenResolution() {
         Rectangle bounds = frame.getGraphicsConfiguration().getBounds();
         return new Dimension(bounds.width, bounds.height);
     }

@@ -20,7 +20,8 @@ public class Main {
         init();
         log.info("Successfully FINISHED initialization!");
         log.info("Running version: " + ImmutableFlags.VERSION);
-        log.info("Resolution: " + Renderer.window.getFrame().getWidth() + "x" + Renderer.window.getFrame().getHeight());
+        log.info("Screen Resolution: " + (int) Renderer.window.getScrenResolution().getWidth() + "x" + (int) Renderer.window.getScrenResolution().getHeight());
+        log.info("Window Resolution: " + Renderer.window.getFrame().getWidth() + "x" + Renderer.window.getFrame().getHeight());
     }
 
     public static void init() {

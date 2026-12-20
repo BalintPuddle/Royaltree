@@ -40,4 +40,9 @@ public class Vector2i {
     public String toString() {
         return "(" + x + "," + y + ")";
     }
+
+    public void zero() {
+        x = 0;
+        y = 0;
+    }
 }

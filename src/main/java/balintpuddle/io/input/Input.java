@@ -20,18 +20,42 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.util.HashSet;
+import java.util.Set;
 
 public class Input implements KeyListener, MouseListener {
+    private static Set<Integer> pressedKeys = new HashSet<>();
     private static final int MOVE_SPEED = 15;
+    private static Vector2i movementAxis;
 
     public static boolean dragging;
+    public static boolean panning;
     public static Card[] connectionPair;
     public static Component selectedComponent;
     public static int selectedWidth, selectedHeight;
+    private static Point panMousePos;
 
     public Input() {
         dragging = false;
         connectionPair = new Card[2];
+        movementAxis = new Vector2i(0, 0);
+    }
+
+    public static void checkKeys() {
+        movementAxis.zero();
+        if (isKeyPressed(KeyEvent.VK_W)) {
+            movementAxis.y -= MOVE_SPEED;
+        }
+        if (isKeyPressed(KeyEvent.VK_S)) {
+            movementAxis.y += MOVE_SPEED;
+        }
+        if (isKeyPressed(KeyEvent.VK_A)) {
+            movementAxis.x -= MOVE_SPEED;
+        }
+        if (isKeyPressed(KeyEvent.VK_D)) {
+            movementAxis.x += MOVE_SPEED;
+        }
+        Renderer.scene.transformAll(movementAxis.x, movementAxis.y);
     }
 
     @Override
@@ -41,20 +65,9 @@ public class Input implements KeyListener, MouseListener {
 
     @Override
     public void keyPressed(KeyEvent e) {
-        if (e.getKeyChar() == 'w') {
-            Renderer.scene.transformAll(0, -MOVE_SPEED);
-        }
-        else if (e.getKeyChar() == 's') {
-            Renderer.scene.transformAll(0, MOVE_SPEED);
-        }
-        else if (e.getKeyChar() == 'a') {
-            Renderer.scene.transformAll(-MOVE_SPEED, 0);
-        }
-        else if (e.getKeyChar() == 'd') {
-            Renderer.scene.transformAll(MOVE_SPEED, 0);
-        }
+        pressedKeys.add(e.getKeyCode());
 
-        else if (e.getKeyChar() == 'e') {
+        if (e.getKeyChar() == 'e') {
             createCardAtPoint(MouseInfo.getPointerInfo().getLocation());
         }
         else if (e.getKeyChar() == 'c') {
@@ -112,7 +125,11 @@ public class Input implements KeyListener, MouseListener {
 
     @Override
     public void keyReleased(KeyEvent e) {
+        pressedKeys.remove(e.getKeyCode());
+    }
 
+    public static boolean isKeyPressed(int key) {
+        return pressedKeys.contains(key);
     }
 
     //MOUSE EVENTS ------------------------------------------------
@@ -124,6 +141,13 @@ public class Input implements KeyListener, MouseListener {
 
     @Override
     public void mousePressed(MouseEvent e) {
+        if (GuiHandler.getMode() != InteractionMode.CONNECT) {
+            if (e.getButton() == 3) {
+                panning = true;
+                panMousePos = MouseInfo.getPointerInfo().getLocation();
+            }
+        }
+
         if (GuiHandler.getMode() == InteractionMode.MOVE) {
             if (e.getButton() == 1) {
                 Component component = Renderer.window.getComponentAt(e.getX(), e.getY());
@@ -198,6 +222,7 @@ public class Input implements KeyListener, MouseListener {
     @Override
     public void mouseReleased(MouseEvent e) {
         dragging = false;
+        panning = false;
         selectedComponent = null;
     }
 
@@ -256,5 +281,10 @@ public class Input implements KeyListener, MouseListener {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    public static void panToMouse() {
+        Renderer.scene.transformAll(-MouseInfo.getPointerInfo().getLocation().x + panMousePos.x, -MouseInfo.getPointerInfo().getLocation().y + panMousePos.y);
+        panMousePos = MouseInfo.getPointerInfo().getLocation();
     }
 }
