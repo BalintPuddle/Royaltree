@@ -1,0 +1,15 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="royaltree:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/royaltree_jar</output-path>
+    <root id="archive" name="royaltree.jar">
+      <element id="module-output" name="royaltree" />
+      <element id="extracted-dir" path="$MAVEN_REPOSITORY$/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$MAVEN_REPOSITORY$/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.22.3/jackson-datatype-jsr310-2.22.3.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$MAVEN_REPOSITORY$/ch/qos/logback/logback-core/1.6.8/logback-core-1.6.8.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$MAVEN_REPOSITORY$/ch/qos/logback/logback-classic/1.6.8/logback-classic-1.6.8.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$MAVEN_REPOSITORY$/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$MAVEN_REPOSITORY$/com/fasterxml/jackson/core/jackson-core/2.22.3/jackson-core-2.22.3.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$MAVEN_REPOSITORY$/com/fasterxml/jackson/core/jackson-databind/2.22.3/jackson-databind-2.22.3.jar" path-in-jar="/" />
+    </root>
+  </artifact>
+</component>

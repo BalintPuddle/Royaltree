@@ -160,7 +160,7 @@ public class Window {
 
     public Image getAppIcon() {
         Image image = null;
-        URL iconURL = GuiHandler.class.getResource("/appicon.png");
+        URL iconURL = GuiHandler.class.getResource("/appicon256.png");
 
         if (iconURL != null) {
             ImageIcon icon = new ImageIcon(iconURL);
@@ -168,7 +168,7 @@ public class Window {
             return appimage;
         }
         else {
-            log.error("Could not find button icon with path: " + "/appicon.png");
+            log.error("Could not find button icon with path: " + "/appicon256.png");
         }
         return null;
     }
