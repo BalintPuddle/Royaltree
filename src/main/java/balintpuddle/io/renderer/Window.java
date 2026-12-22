@@ -9,8 +9,10 @@ import balintpuddle.io.gui.dialog.SettingsDialog;
 import balintpuddle.io.gui.dialog.iDialogInfo;
 import balintpuddle.io.input.Input;
 import balintpuddle.scene.Scene;
-import balintpuddle.utils.Log;
-import balintpuddle.utils.Vector2i;
+import balintpuddle.math.Location;
+import balintpuddle.math.Vector2i;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import java.awt.*;
@@ -24,6 +26,7 @@ public class Window {
 
     private int grid_size = 50;
     private boolean showGrid;
+    private static final Logger log = LoggerFactory.getLogger(Window.class);
 
     public Window() {
         createWindow();
@@ -32,11 +35,12 @@ public class Window {
     public void createWindow() {
         frame = new JFrame();
         frame.setTitle(ImmutableFlags.TITLE);
-        frame.setSize(2560, 1440);
+        frame.setSize(getScrenResolution());
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(null);
         frame.setResizable(true);
         frame.setFocusable(true);
+        frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
         frame.setIconImage(getAppIcon());
 
         Input input = new Input();
@@ -48,7 +52,6 @@ public class Window {
         showGrid = true;
         frame.setContentPane(new WindowPanel(grid_size, frame.getWidth()));
         container = frame.getContentPane();
-        frame.requestFocus();
 
         frame.addComponentListener(new ComponentAdapter() {
             @Override
@@ -67,6 +70,12 @@ public class Window {
         });
 
         DialogStrings.init();
+        frame.requestFocus();
+    }
+
+    public Dimension getScrenResolution() {
+        Rectangle bounds = frame.getGraphicsConfiguration().getBounds();
+        return new Dimension(bounds.width, bounds.height);
     }
 
     private JMenuBar createMenubar() {
@@ -151,7 +160,7 @@ public class Window {
 
     public Image getAppIcon() {
         Image image = null;
-        URL iconURL = GuiHandler.class.getResource("/appicon.png");
+        URL iconURL = GuiHandler.class.getResource("/appicon256.png");
 
         if (iconURL != null) {
             ImageIcon icon = new ImageIcon(iconURL);
@@ -159,7 +168,7 @@ public class Window {
             return appimage;
         }
         else {
-            Log.error("Could not find button icon with path: " + "/appicon.png");
+            log.error("Could not find button icon with path: " + "/appicon256.png");
         }
         return null;
     }
@@ -206,23 +215,26 @@ public class Window {
         return info;
     }
 
-    public Vector2i PositionToGrid (Vector2i position) {
-        Vector2i vector = new Vector2i(
+    /**
+     *
+     * @param position Screen space position
+     * @return World space grid coordinates of position
+     */
+    public Location PositionToGrid (Vector2i position) {
+        return new Location(
                 position.x / grid_size,
                 position.y / grid_size
         );
-        return vector;
     }
 
-    public Vector2i GridToPosition (Vector2i gridPosition) {
-        Vector2i vector = new Vector2i(
+    public Vector2i GridToPosition (Location gridPosition) {
+        return Renderer.scene.worldToScreenSpace(
                 gridPosition.x * grid_size,
                 gridPosition.y * grid_size
         );
-        return vector;
     }
 
-    public Vector2i PositionToGridPosition(Vector2i position) {
+    public Vector2i PositionToGridPosition(Location position) {
         //IMPORTANT TO DIVIDE IT AND MULTIPLE IT AS INTEGER DIVISION FLOORS THE VALUE
         return Renderer.scene.worldToScreenSpace(
                 position.x / grid_size * grid_size,

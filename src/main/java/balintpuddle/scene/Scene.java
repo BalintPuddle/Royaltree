@@ -4,7 +4,8 @@ import balintpuddle.io.gui.GuiHandler;
 import balintpuddle.io.renderer.Window;
 import balintpuddle.io.Camera;
 import balintpuddle.io.renderer.Renderer;
-import balintpuddle.utils.Vector2i;
+import balintpuddle.math.Location;
+import balintpuddle.math.Vector2i;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,12 +34,12 @@ public class Scene {
         Renderer.window.getContainer().repaint();
     }
 
-    public Vector2i screenToWorldSpace(Vector2i space) {
-        return new Vector2i(space.x + Camera.x, space.y + Camera.y);
+    public Location screenToWorldSpace(Vector2i space) {
+        return new Location(space.x + Camera.x, space.y + Camera.y);
     }
 
-    public Vector2i screenToWorldSpace(int x, int y) {
-        return new Vector2i(x + Camera.x, y + Camera.y);
+    public Location screenToWorldSpace(int x, int y) {
+        return new Location(x + Camera.x, y + Camera.y);
     }
 
     public Vector2i worldToScreenSpace(Vector2i space) {

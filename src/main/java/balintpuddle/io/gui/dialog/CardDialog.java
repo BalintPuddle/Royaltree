@@ -1,6 +1,5 @@
 package balintpuddle.io.gui.dialog;
 
-import balintpuddle.global.ImmutableFlags;
 import balintpuddle.global.MutableFlags;
 import balintpuddle.tree.card.Card;
 import balintpuddle.tree.card.Duration;
@@ -17,9 +16,15 @@ public class CardDialog implements iDialogInfo {
     public <T> void create(JPanel panel, T modifiable) {
         panel.setLayout(new GridLayout(5, 1));
         Card card = (Card) modifiable;
-        headerfield = new JTextField(card.getHeader(), 15);
-        reignstart = new JTextField(String.valueOf(card.getDuration().from),15);
-        reignend = new JTextField(String.valueOf(card.getDuration().to),15);
+        headerfield = new JTextField(15);
+        headerfield.setDocument(new TextDocument(35));
+        headerfield.setText(card.getHeader());
+        reignstart = new JTextField(15);
+        reignstart.setDocument(new NumberDocument(8));
+        reignstart.setText(String.valueOf(card.getDuration().from));
+        reignend = new JTextField(15);
+        reignend.setDocument(new NumberDocument(8));
+        reignend.setText(String.valueOf(card.getDuration().to));
 
         // [NAME] INPUT FIELD ----------------
         JPanel panel1 = new JPanel(new FlowLayout(FlowLayout.LEFT));

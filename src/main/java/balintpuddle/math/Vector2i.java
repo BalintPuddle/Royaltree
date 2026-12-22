@@ -1,4 +1,4 @@
-package balintpuddle.utils;
+package balintpuddle.math;
 
 public class Vector2i {
     public int x, y;
@@ -33,7 +33,16 @@ public class Vector2i {
         this.y = y;
     }
 
+    public int magnitude() {
+        return (int) Math.sqrt(x * x + y * y);
+    }
+
     public String toString() {
         return "(" + x + "," + y + ")";
+    }
+
+    public void zero() {
+        x = 0;
+        y = 0;
     }
 }

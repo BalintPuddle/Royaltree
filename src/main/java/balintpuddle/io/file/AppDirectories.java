@@ -1,7 +1,5 @@
 package balintpuddle.io.file;
 
-import balintpuddle.utils.Log;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,7 +12,7 @@ public class AppDirectories {
         try {
             Files.createDirectories(APP_DIRECTORY);
             Files.createDirectories(getLogsDirectory());
-            Files.createDirectories(getBackupsDirectory());
+            Files.createDirectories(getTempDirectory());
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -28,7 +26,7 @@ public class AppDirectories {
         return APP_DIRECTORY.resolve("logs");
     }
 
-    public static Path getBackupsDirectory() {
-        return APP_DIRECTORY.resolve("backups");
+    public static Path getTempDirectory() {
+        return APP_DIRECTORY.resolve("temp");
     }
 }

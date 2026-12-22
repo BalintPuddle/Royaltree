@@ -1,25 +1,23 @@
 package balintpuddle.io.file;
 
 import balintpuddle.global.MutableFlags;
-import balintpuddle.io.gui.GuiHandler;
 import balintpuddle.io.renderer.Renderer;
 import balintpuddle.scene.Scene;
 import balintpuddle.tree.card.Card;
 import balintpuddle.tree.card.CardSizeTypes;
 import balintpuddle.tree.card.TreeHandler;
-import balintpuddle.tree.team.Team;
 import balintpuddle.tree.team.TeamHandler;
-import balintpuddle.utils.Vector2i;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Path;
 
 public class ProjectHandler {
-    //TODO: Atomic saving implementation
+    private static final Logger log = LoggerFactory.getLogger(ProjectHandler.class);
 
     public static void save() {
         if (MutableFlags.currentProjectPath == null) {
@@ -107,8 +105,10 @@ public class ProjectHandler {
             if (selectedFile.getName().endsWith(".rtree")) {
                 try {
                     Project project = ProjectSerializer.load(selectedFile.toPath());
+                    log.info("Loaded save file from path");
                     constructScene(project);
                     MutableFlags.currentProjectPath = selectedFile.toPath();
+                    log.info("Successfully LOADED the project!");
                 } catch (IOException e) {
                     e.printStackTrace();
                     JOptionPane.showMessageDialog(
@@ -123,13 +123,17 @@ public class ProjectHandler {
     }
 
     private static void constructScene(Project project) {
+        log.info("Starting SCENE construction");
         Renderer.scene = new Scene(Renderer.window);
         TreeHandler.clear();
         TeamHandler.clear();
 
+        log.info("Cleared scene");
+        log.info("Using Format Version: " + ProjectSerializer.getFormatVersion());
         switch (ProjectSerializer.getFormatVersion()) {
             case 1:
                 //Create the teams
+                log.info("(CONSTRUCTION) Building TEAMS");
                 for (SerializedTeam serialteam : project.getTeams()) {
                     if (!project.getTeams().isEmpty()) {
                         TeamHandler.createTeam(serialteam.getName(), new Color(serialteam.getColor()));
@@ -138,8 +142,10 @@ public class ProjectHandler {
                         TeamHandler.init();
                     }
                 }
+                log.info("(CONSTRUCTION) Finished building of TEAMS");
 
                 //Create the cards in the scene from the deserialized project data
+                log.info("(CONSTRUCTION) Building CARDS");
                 for (SerializedCard serial : project.getCards()) {
                     Card card = TreeHandler.createCardAtExact(
                             Renderer.scene.worldToScreenSpace(serial.getX(), serial.getY()),
@@ -148,7 +154,9 @@ public class ProjectHandler {
                     card.setHeader(serial.getHeader());
                     card.setDuration(serial.getDuration());
                 }
+                log.info("(CONSTRUCTION) Finished building of CARDS");
 
+                log.info("(CONSTRUCTION) Building CONNECTIONS");
                 //Loop through every deserialized project card again and connect them (add children)
                 for (SerializedCard serialcard : project.getCards()) {
                     Card card = TreeHandler.getCard(serialcard.getId()); //Get the corresponding newly created scene card object
@@ -159,7 +167,8 @@ public class ProjectHandler {
                         }
                     }
                 }
-
+                log.info("(CONSTRUCTION) Finished building of CONNECTIONS");
+                log.info("Finished SCENE construction!");
                 break;
         }
     }

@@ -1,4 +1,4 @@
-package balintpuddle.utils;
+package balintpuddle.math;
 
 public class MathUtil {
     public static int getCenterX(int width, int widthObj) {
