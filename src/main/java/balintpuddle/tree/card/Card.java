@@ -21,6 +21,7 @@ public class Card extends Entity {
 
     private String header;
     private Duration duration;
+    private boolean reign;
 
     private static final Logger log = LoggerFactory.getLogger(Card.class);
 
@@ -30,6 +31,7 @@ public class Card extends Entity {
         this.team = team;
         this.header = "New Card";
         this.duration = new Duration(0, 0);
+        this.reign = true;
         this.parents = new ArrayList<>();
         this.children = new ArrayList<>();
 
@@ -58,6 +60,9 @@ public class Card extends Entity {
         this.children = new ArrayList<>();
         this.header = "New Card";
         this.duration = new Duration(0, 0);
+        this.reign = true;
+        this.parents = new ArrayList<>();
+        this.children = new ArrayList<>();
 
         panel = new BoxPanel(
                 position.x,
@@ -103,6 +108,16 @@ public class Card extends Entity {
 
     public void setTeam(Team team) {
         this.team = team;
+    }
+
+    public boolean hasReign() {
+        return reign;
+    }
+
+    public void setReign(boolean hasReign) {
+        this.reign = hasReign;
+        BoxPanel boxPanel = (BoxPanel) panel;
+        boxPanel.setDurationEnabled(reign);
     }
 
     public void addChild(Card child) {
@@ -167,8 +182,7 @@ public class Card extends Entity {
 
     public void setHeader(String header) {
         this.header = header;
-        JLabel headercomp = (JLabel) panel.getComponent(1);
-        headercomp.setText(header);
+        ((BoxPanel) panel).setHeader(header);
     }
 
     public Duration getDuration() {
@@ -177,14 +191,14 @@ public class Card extends Entity {
 
     public void setDuration(Duration duration) {
         this.duration = duration;
-        JLabel durationcomp = (JLabel) panel.getComponent(3);
-        durationcomp.setText(duration.get());
+        BoxPanel boxPanel = (BoxPanel) panel;
+        boxPanel.setDuration(duration.get());
     }
 
     public void setDuration(int from, int to) {
         this.duration = new Duration(from, to);
-        JLabel durationcomp = (JLabel) panel.getComponent(3);
-        durationcomp.setText(duration.get());
+        BoxPanel boxPanel = (BoxPanel) panel;
+        boxPanel.setDuration(duration.get());
     }
 
     public void setPosition(Vector2i position) {

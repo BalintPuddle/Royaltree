@@ -1,7 +1,6 @@
 package balintpuddle.io.file;
 
 import balintpuddle.io.renderer.Renderer;
-import balintpuddle.scene.Scene;
 import balintpuddle.tree.card.Card;
 import balintpuddle.tree.card.Duration;
 
@@ -11,6 +10,7 @@ public class SerializedCard {
     private int teamid;
     private String header;
     private Duration duration;
+    private boolean durationEnabled;
     private int[] parents, children;
 
     public SerializedCard() {
@@ -24,6 +24,8 @@ public class SerializedCard {
         this.teamid = card.getTeam().getId();
         this.header = card.getHeader();
         this.duration = card.getDuration();
+        this.durationEnabled = card.hasReign();
+        System.out.println(this.durationEnabled);
 
         this.parents = new int[card.getParents().size()];
         for (int i = 0; i < parents.length; i++) {
@@ -58,6 +60,10 @@ public class SerializedCard {
 
     public Duration getDuration() {
         return duration;
+    }
+
+    public boolean isDurationEnabled() {
+        return durationEnabled;
     }
 
     public int[] getParents() {

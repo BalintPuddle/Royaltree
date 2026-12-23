@@ -5,8 +5,11 @@ import balintpuddle.math.Vector2i;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.Arrays;
 
 public class BoxPanel extends InteractablePanel {
+    private JLabel header, duration;
+    private boolean durationEnabled;
     private boolean highlighted = false;
 
     public BoxPanel(int x, int y, Color color, Vector2i size, String label0, String label1) {
@@ -25,22 +28,35 @@ public class BoxPanel extends InteractablePanel {
         setVisible(true);
         setBorder(BorderFactory.createEmptyBorder(10,10,10,10));
 
-        JLabel header = new JLabel(label0, JLabel.CENTER);
+        header = new JLabel(label0, JLabel.CENTER);
         header.setAlignmentX(Component.CENTER_ALIGNMENT);
-        header.setSize(getWidth(), getHeight());
+        //header.setSize(getWidth(), getHeight());
         header.setForeground(Color.white);
 
-
-        JLabel duration = new JLabel(label1, JLabel.CENTER);
+        durationEnabled = true;
+        duration = new JLabel(label1, JLabel.CENTER);
         duration.setAlignmentX(Component.CENTER_ALIGNMENT);
-        duration.setSize(getWidth(), getHeight());
+        //duration.setSize(getWidth(), getHeight());
         duration.setForeground(Color.white);
 
-        add(Box.createRigidArea(new Dimension(0, getHeight()/4)));
-        add(header);
-        add(Box.createVerticalGlue());
-        add(duration);
-        add(Box.createRigidArea(new Dimension(0, getHeight()/4)));
+        buildLayout();
+    }
+
+    private void buildLayout() {
+        if (isDurationEnabled()) {
+            add(Box.createRigidArea(new Dimension(0, getHeight()/4)));
+            add(header);
+            add(Box.createVerticalGlue());
+            add(duration);
+            add(Box.createRigidArea(new Dimension(0, getHeight()/4)));
+        }
+        else {
+            add(Box.createVerticalGlue());
+            add(header);
+            add(Box.createVerticalGlue());
+        }
+        revalidate();
+        repaint();
     }
 
     public boolean isHighlighted() {
@@ -56,5 +72,31 @@ public class BoxPanel extends InteractablePanel {
             this.highlighted = false;
             setBorder(BorderFactory.createEmptyBorder(10,10,10,10));
         }
+    }
+
+    public boolean isDurationEnabled() {
+        return durationEnabled;
+    }
+
+    public void setDurationEnabled(boolean durationEnabled) {
+        this.durationEnabled = durationEnabled;
+        removeAll();
+        buildLayout();
+    }
+
+    public JLabel getDuration() {
+        return duration;
+    }
+
+    public void setDuration(String text) {
+        this.duration.setText(text);
+    }
+
+    public JLabel getHeader() {
+        return header;
+    }
+
+    public void setHeader(String text) {
+        this.header.setText(text);
     }
 }
