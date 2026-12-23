@@ -19,7 +19,7 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 public class ProjectSerializer {
-    private static final int version = 1;
+    private static final int version = 2;
     private static ObjectMapper mapper;
     private static final String PROJECT_JSON = "project.json";
     private static final Logger log = LoggerFactory.getLogger(ProjectSerializer.class);

@@ -119,7 +119,7 @@ public class GuiHandler {
             button.setIcon(new ImageIcon(scaled));
         }
         else {
-            log.error("Could not find button icon with path: " + iconpath);
+            log.error("Could not find button icon with path: {}", iconpath);
         }
         buttons.add(button);
 
@@ -138,7 +138,7 @@ public class GuiHandler {
     }
 
     public static void openCardEditor(Card card) {
-        Renderer.window.createDialog("Card editor: " + card.getHeader(), 300, 200, new CardDialog(), card);
+        Renderer.window.createDialog("Card editor: " + card.getHeader(), 300, 250, new CardDialog(), card);
     }
 
     public static InteractionMode getMode() {

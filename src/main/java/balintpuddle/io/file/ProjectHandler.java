@@ -129,8 +129,10 @@ public class ProjectHandler {
         TeamHandler.clear();
 
         log.info("Cleared scene");
-        log.info("Using Format Version: " + ProjectSerializer.getFormatVersion());
-        switch (ProjectSerializer.getFormatVersion()) {
+        log.info("Using Format Version: {}", project.getFormatVersion());
+        switch (project.getFormatVersion()) {
+
+            //FORMAT VERSION 1 ========================================================================
             case 1:
                 //Create the teams
                 log.info("(CONSTRUCTION) Building TEAMS");
@@ -153,6 +155,48 @@ public class ProjectHandler {
                             CardSizeTypes.SMALL);
                     card.setHeader(serial.getHeader());
                     card.setDuration(serial.getDuration());
+                }
+                log.info("(CONSTRUCTION) Finished building of CARDS");
+
+                log.info("(CONSTRUCTION) Building CONNECTIONS");
+                //Loop through every deserialized project card again and connect them (add children)
+                for (SerializedCard serialcard : project.getCards()) {
+                    Card card = TreeHandler.getCard(serialcard.getId()); //Get the corresponding newly created scene card object
+                    if (card != null) {
+                        //Looping through the project card's children and adding them to the scene card
+                        for (int id : serialcard.getChildren()) {
+                            card.addChild(TreeHandler.getCard(id));
+                        }
+                    }
+                }
+                log.info("(CONSTRUCTION) Finished building of CONNECTIONS");
+                log.info("Finished SCENE construction!");
+                break;
+
+            //FORMAT VERSION 2 ========================================================================
+            case 2:
+                //Create the teams
+                log.info("(CONSTRUCTION) Building TEAMS");
+                for (SerializedTeam serialteam : project.getTeams()) {
+                    if (!project.getTeams().isEmpty()) {
+                        TeamHandler.createTeam(serialteam.getName(), new Color(serialteam.getColor()));
+                    }
+                    else {
+                        TeamHandler.init();
+                    }
+                }
+                log.info("(CONSTRUCTION) Finished building of TEAMS");
+
+                //Create the cards in the scene from the deserialized project data
+                log.info("(CONSTRUCTION) Building CARDS");
+                for (SerializedCard serial : project.getCards()) {
+                    Card card = TreeHandler.createCardAtExact(
+                            Renderer.scene.worldToScreenSpace(serial.getX(), serial.getY()),
+                            TeamHandler.get(serial.getTeamid()),
+                            CardSizeTypes.SMALL);
+                    card.setHeader(serial.getHeader());
+                    card.setDuration(serial.getDuration());
+                    card.setReign(serial.isDurationEnabled());
                 }
                 log.info("(CONSTRUCTION) Finished building of CARDS");
 
