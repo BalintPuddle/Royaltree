@@ -93,21 +93,101 @@ public class TreeHandler {
     //LINES SECTION ----------------------------------------------------------------------------------
 
     public static void addLine(Card from, Card to, LineType type, Vector4i positions) {
-        Line line = new Line(from, to, type, positions, Color.BLACK);
-        lines.add(line);
+        lines.add(new Line(from, to, type, positions, Color.BLACK));
     }
 
-    public static void drawCardLine(Card from, Card to) {
+    public static void drawCardLine(Card from, Card to, ConnectionType connectionType) {
+        setupLine(from, to, connectionType, false);
+    }
+
+    public static void drawCardLineWith(Card from, Card with, Card to) {
+        setupLineWith(from, with, to, false);
+    }
+
+    public static void updateCardLine(Card from, Card to, ConnectionType connectionType) {
+        setupLine(from, to, connectionType, true);
+    }
+
+    private static void setupLine(Card from, Card to, ConnectionType connectionType, boolean update) {
         Vector2i startPoint, endPoint;
         int width, height, side = 1;
 
+        if (connectionType == ConnectionType.CHILD) {
+            //Establishing the starting point of the line
+            startPoint = new Vector2i(
+                    from.getPosition().x + from.getWidth()/2,
+                    from.getPosition().y + from.getHeight());
 
-        startPoint = new Vector2i(
-                from.getPosition().x + from.getWidth()/2,
-                from.getPosition().y + from.getHeight());
-        endPoint = new Vector2i(to.getPosition().x + to.getWidth() / 2, to.getPosition().y);
+            //Establishing the end point of the line
+            endPoint = new Vector2i(
+                    to.getPosition().x + to.getWidth() / 2,
+                    to.getPosition().y);
 
-        if (startPoint.y > endPoint.y) return;
+            width = Math.abs(startPoint.x - endPoint.x);
+            height = Math.abs(startPoint.y - endPoint.y);
+
+            if (startPoint.x > endPoint.x) {
+                side = -1;  //Determining whether the "to" card is to the left/right, and setting a value to compensate for that
+            }
+
+            if (update) {
+                getLine(from, to, LineType.START).updatePositions(getTypePosition(LineType.START, startPoint, endPoint, width, height, side, from));
+                getLine(from, to, LineType.MIDDLE).updatePositions(getTypePosition(LineType.MIDDLE, startPoint, endPoint, width, height, side, from));
+                getLine(from, to, LineType.END).updatePositions(getTypePosition(LineType.END, startPoint, endPoint, width, height, side, from));
+            }
+            else {
+                addLine(from, to, LineType.START, getTypePosition(LineType.START, startPoint, endPoint, width, height, side, from));
+                addLine(from, to, LineType.MIDDLE, getTypePosition(LineType.MIDDLE, startPoint, endPoint, width, height, side, from));
+                addLine(from, to, LineType.END, getTypePosition(LineType.END, startPoint, endPoint, width, height, side, from));
+            }
+        }
+        else if (connectionType == ConnectionType.PARTNER) {
+            if (from.getPosition().x > to.getPosition().x) {
+                side = 0;  //Determining whether the "to" card is to the left/right, and setting a value to compensate for that
+            }
+
+            //Establishing the starting point of the line
+            startPoint = new Vector2i(
+                    from.getPosition().x + from.getWidth()*side,
+                    from.getPosition().y + from.getHeight()/2);
+
+            //Establishing the end point of the line
+            endPoint = new Vector2i(
+                    to.getPosition().x + to.getWidth()-to.getWidth()*side,
+                    to.getPosition().y + to.getHeight()/2);
+
+            width = Math.abs(startPoint.x - endPoint.x);
+            height = Math.abs(startPoint.y - endPoint.y);
+
+            if (update) {
+                getLine(from, to,LineType.DIRECT).updatePositions(getTypePosition(LineType.DIRECT, startPoint, endPoint, width, height, side, from));
+            }
+            else {
+                addLine(from, to, LineType.DIRECT, getTypePosition(LineType.DIRECT, startPoint, endPoint, width, height, side, from));
+            }
+        }
+    }
+
+    private static void setupLineWith(Card from, Card with, Card to, boolean update) {
+        Vector2i startPoint, endPoint;
+        int width, height, side = 1;
+
+        //Get the card with the lower x position
+        if (from.getPosition().x < with.getPosition().x) {
+            startPoint = new Vector2i(
+                    from.getPosition().x+(Math.abs(from.getPosition().x+from.getWidth()-with.getPosition().x)/2),
+                    from.getPosition().y+(Math.abs(from.getPosition().y-with.getPosition().y)/2)+from.getHeight()/2);
+        }
+        else {
+            startPoint = new Vector2i(
+                    with.getPosition().x+(Math.abs(from.getPosition().x+from.getWidth()-with.getPosition().x)/2),
+                    with.getPosition().y+(Math.abs(from.getPosition().y-with.getPosition().y)/2)+from.getHeight()/2);
+        }
+
+        //Establishing the end point of the line
+        endPoint = new Vector2i(
+                to.getPosition().x + to.getWidth() / 2,
+                to.getPosition().y);
 
         width = Math.abs(startPoint.x - endPoint.x);
         height = Math.abs(startPoint.y - endPoint.y);
@@ -116,30 +196,16 @@ public class TreeHandler {
             side = -1;  //Determining whether the "to" card is to the left/right, and setting a value to compensate for that
         }
 
-        addLine(from, to, LineType.START, getTypePosition(LineType.START, startPoint, endPoint, width, height, side, from));
-        addLine(from, to, LineType.MIDDLE, getTypePosition(LineType.MIDDLE, startPoint, endPoint, width, height, side, from));
-        addLine(from, to, LineType.END, getTypePosition(LineType.END, startPoint, endPoint, width, height, side, from));
-    }
-
-    public static void updateCardLine(Card from, Card to) {
-        Vector2i startPoint, endPoint;
-        int width, height, side = 1;
-        startPoint = new Vector2i(
-                from.getPosition().x + from.getWidth()/2,
-                from.getPosition().y + from.getHeight());
-        endPoint = new Vector2i(to.getPosition().x + to.getWidth() / 2, to.getPosition().y);
-        width = Math.abs(startPoint.x - endPoint.x);
-        height = Math.abs(startPoint.y - endPoint.y);
-
-        if (startPoint.y > endPoint.y) return;
-
-        if (startPoint.x > endPoint.x) {
-            side = -1;  //Determining whether the "to" card is to the left/right, and setting a value to compensate for that
+        if (update) {
+            getLine(from, to, LineType.START).updatePositions(getTypePosition(LineType.START, startPoint, endPoint, width, height, side, from));
+            getLine(from, to, LineType.MIDDLE).updatePositions(getTypePosition(LineType.MIDDLE, startPoint, endPoint, width, height, side, from));
+            getLine(from, to, LineType.END).updatePositions(getTypePosition(LineType.END, startPoint, endPoint, width, height, side, from));
         }
-
-        getLine(from, to, LineType.START).updatePositions(getTypePosition(LineType.START, startPoint, endPoint, width, height, side, from));
-        getLine(from, to, LineType.MIDDLE).updatePositions(getTypePosition(LineType.MIDDLE, startPoint, endPoint, width, height, side, from));
-        getLine(from, to, LineType.END).updatePositions(getTypePosition(LineType.END, startPoint, endPoint, width, height, side, from));
+        else {
+            addLine(from, to, LineType.START, getTypePosition(LineType.START, startPoint, endPoint, width, height, side, from));
+            addLine(from, to, LineType.MIDDLE, getTypePosition(LineType.MIDDLE, startPoint, endPoint, width, height, side, from));
+            addLine(from, to, LineType.END, getTypePosition(LineType.END, startPoint, endPoint, width, height, side, from));
+        }
     }
 
     public static Vector4i getTypePosition(LineType type, Vector2i startPoint, Vector2i endPoint, int width, int height, int side, Card from) {
@@ -154,7 +220,7 @@ public class TreeHandler {
                     }
                     case MIDDLE ->
                     {
-                        return new Vector4i(startPoint.x, startPoint.y + height/2, //START X, START Y
+                        return new Vector4i(startPoint.x+(5*(-side+1)/2), startPoint.y + height/2, //START X, START Y
                                 startPoint.x + width * side, startPoint.y + height/2); // END X, END Y
                     }
                     case END ->
@@ -169,24 +235,32 @@ public class TreeHandler {
                 }
             case HIGH_CENTER:
                 Card highest = from.getHighestChild();
-                int difference = Math.abs(highest.getPosition().y - endPoint.y);
 
                 switch (type) {
                     case START ->
                     {
+                        int difference = Math.abs(highest.getPosition().y - endPoint.y);
                         return new Vector4i(
                                 startPoint.x,   startPoint.y,  //START X, START Y
                                 startPoint.x, startPoint.y + height/2 - difference/2);  // END X, END Y
                     }
                     case MIDDLE ->
                     {
-                        return new Vector4i(startPoint.x, startPoint.y + height/2 - difference/2, //START X, START Y
+                        int difference = Math.abs(highest.getPosition().y - endPoint.y);
+                        return new Vector4i(
+                                startPoint.x+(5*(-side+1)/2), startPoint.y + height/2 - difference/2, //START X, START Y
                                 startPoint.x + width * side, startPoint.y + height/2 - difference/2); // END X, END Y
                     }
                     case END ->
                     {
-                        return new Vector4i(startPoint.x + width * side, startPoint.y + height/2 - difference/2, //START X, START Y
+                        int difference = Math.abs(highest.getPosition().y - endPoint.y);
+                        return new Vector4i(
+                                startPoint.x + width * side, startPoint.y + height/2 - difference/2, //START X, START Y
                                 startPoint.x + width * side, startPoint.y + height); // END X, END Y
+                    }
+                    case DIRECT ->
+                    {
+                        return new Vector4i(startPoint.x, startPoint.y, endPoint.x, endPoint.y);
                     }
                     case null, default ->
                     {
@@ -212,9 +286,26 @@ public class TreeHandler {
                     from.addChild(to);
                 }
             }
+            else if (from.getPosition().y == to.getPosition().y) {
+                if (!from.isParentOf(to)) {
+                    from.addPartner(to);
+                }
+            }
         }
         else {
             log.warn("Failed to connect cards from " + (from == null ? "NULL" : from.getId()) + " to " + (to == null ? "NULL" : to.getId()));
+        }
+    }
+
+    public static void connectToPartners(Card partner1, Card partner2, Card to) {
+        if (partner1 != null && partner2 != null && to != null) {
+            if (!partner1.isParentOf(to) && !partner2.isParentOf(to)) {
+                log.info("Connecting from " + partner1.getId() + " to " + to.getId());
+                partner1.minPriority(partner2).addChildWith(partner1.maxPriority(partner2), to);
+            }
+        }
+        else {
+            log.warn("Failed to connect cards from " + (partner1 == null ? "NULL" : partner1.getId()) + ", " + (partner2 == null ? "NULL" : partner2.getId()) + " to " + (to == null ? "NULL" : to.getId()));
         }
     }
 

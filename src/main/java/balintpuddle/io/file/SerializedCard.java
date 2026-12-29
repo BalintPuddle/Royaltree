@@ -25,7 +25,6 @@ public class SerializedCard {
         this.header = card.getHeader();
         this.duration = card.getDuration();
         this.durationEnabled = card.hasReign();
-        System.out.println(this.durationEnabled);
 
         this.parents = new int[card.getParents().size()];
         for (int i = 0; i < parents.length; i++) {

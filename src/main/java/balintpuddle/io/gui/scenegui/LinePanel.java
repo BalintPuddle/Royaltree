@@ -11,19 +11,17 @@ public class LinePanel extends JPanel {
     private Vector4i positons;
     private Color color;
     private int orientation; // 0 = RIGHT, 1 = LEFT
+    private int relation; // 0 = ABOVE, 1 = BELOW
     public LinePanel(Vector4i pos, Color color) {
         super(new FlowLayout( ));
         setup(pos, color);
+        setOpaque(false);
     }
 
     public void setup(Vector4i pos, Color color) {
-        if (pos.x <= pos.z) {
-            orientation = 0;
-        }
-        else {
-            orientation = 1;
-        }
-
+        orientation = (pos.x <= pos.z) ? 0 : 1;
+        relation = (pos.y <= pos.w) ? 0 : 1;
+        //setBorder(BorderFactory.createLineBorder(Color.RED, 1));
         finalize(pos, orientation);
         this.color = color;
         setVisible(true);
@@ -40,18 +38,38 @@ public class LinePanel extends JPanel {
         }
         else {
             setSize(Math.abs(pos.x-pos.z), Math.abs(pos.y-pos.w)); //Setting the size to equal a rectangle drawn by start point and end point
-            if (orientation == 0) {
-                this.positons = new Vector4i(0, 0, getWidth(), getHeight()); //Drawing a line between it's left corner and right corner
+            if (relation == 0) {
+                if (orientation == 0) {
+                    this.positons = new Vector4i(0, 0, getWidth(), getHeight()); //Drawing a line between it's left corner and right corner
+                }
+                else {
+                    this.positons = new Vector4i(getWidth(), 0, 0, getHeight()); //Drawing a line between it's left corner and right corner
+                }
             }
             else {
-                this.positons = new Vector4i(getWidth(), 0, 0, getHeight()); //Drawing a line between it's left corner and right corner
+                if (orientation == 0) {
+                    this.positons = new Vector4i(0, getHeight(), getWidth(), 0); //Drawing a line between it's left corner and right corner
+                }
+                else {
+                    this.positons = new Vector4i(0, 0, getWidth(), getHeight()); //Drawing a line between it's left corner and right corner
+                }
             }
         }
-        if (orientation == 0) {
-            setLocation(pos.x, pos.y);
+        if (relation == 0) {
+            if (orientation == 0) {
+                setLocation(pos.x, pos.y);
+            }
+            else {
+                setLocation(pos.z, pos.y);
+            }
         }
         else {
-            setLocation(pos.z, pos.y);
+            if (orientation == 0) {
+                setLocation(pos.x, pos.w);
+            }
+            else {
+                setLocation(pos.z, pos.w);
+            }
         }
     }
 

@@ -9,7 +9,6 @@ import balintpuddle.math.Vector2i;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,6 +16,7 @@ public class Card extends Entity {
     private final int id;
     private List<Card> parents;
     private List<Card> children;
+    private List<Card> partners;
     private Team team;
 
     private String header;
@@ -63,6 +63,7 @@ public class Card extends Entity {
         this.reign = true;
         this.parents = new ArrayList<>();
         this.children = new ArrayList<>();
+        this.partners = new ArrayList<>();
 
         panel = new BoxPanel(
                 position.x,
@@ -81,21 +82,53 @@ public class Card extends Entity {
                 + Renderer.window.PositionToGrid(Renderer.scene.screenToWorldSpace(panel.getX(), panel.getY())));
     }
 
+    public Vector2i getPoint(int point) {
+        switch (point) {
+            case CardPoints.TOP -> {
+                return  new Vector2i(position.x+getWidth()/2, position.y);
+            }
+            case CardPoints.CENTER ->
+            {
+                return new Vector2i(position.x+getWidth()/2, position.y+getHeight()/2);
+            }
+            case CardPoints.BOTTOM -> {
+                return  new Vector2i(position.x+getWidth()/2, position.y+getHeight());
+            }
+            case CardPoints.LEFT -> {
+                return  new Vector2i(position.x, position.y+getHeight()/2);
+            }
+            case CardPoints.RIGHT -> {
+                return  new Vector2i(position.x+getWidth(), position.y+getHeight()/2);
+            }
+            default -> {
+                return position;
+            }
+        }
+    }
+
     @Override
     public void update() {
         for (Card child : children) {
-            TreeHandler.updateCardLine(this, child);
+            TreeHandler.updateCardLine(this, child, ConnectionType.CHILD);
         }
         for (Card parent : parents) {
-            TreeHandler.updateCardLine(parent, this);
+            TreeHandler.updateCardLine(parent, this, ConnectionType.CHILD);
 
             if (TreeHandler.getMode() == LineMode.HIGH_CENTER) {
-                for (Card sibling : parent.getChildren()) {
-                    TreeHandler.updateCardLine(parent, sibling);
+                for (Card sibling : getSiblings()) {
+                    TreeHandler.updateCardLine(parent, sibling, ConnectionType.CHILD);
                 }
             }
         }
+        for (Card partner : partners) {
+            TreeHandler.updateCardLine(minPriority(partner), maxPriority(partner), ConnectionType.PARTNER);
+        }
         panel.setBackground(team.getColor());
+    }
+
+    @Override
+    public BoxPanel getPanel() {
+        return (BoxPanel) panel;
     }
 
     public int getId() {
@@ -120,10 +153,28 @@ public class Card extends Entity {
         boxPanel.setDurationEnabled(reign);
     }
 
+    //The lower ID card gets priority in cases like them having "ownership" of lines shared with partners
+    public Card minPriority(Card other) {
+        return TreeHandler.getCard(Math.min(this.id, other.id));
+    }
+
+    public Card maxPriority(Card other) {
+        return TreeHandler.getCard(Math.max(this.id, other.id));
+    }
+
     public void addChild(Card child) {
         children.add(child);
         child.addParent(this);
-        TreeHandler.drawCardLine(this, child);
+        TreeHandler.drawCardLine(this, child, ConnectionType.CHILD);
+        Renderer.window.getContainer().repaint();
+    }
+
+    public void addChildWith(Card with, Card child) {
+        children.add(child);
+        with.getChildren().add(child);
+        child.addParent(this);
+        child.addParent(with);
+        TreeHandler.drawCardLineWith(this, with, child);
         Renderer.window.getContainer().repaint();
     }
 
@@ -147,6 +198,8 @@ public class Card extends Entity {
     }
 
     public Card getHighestChild() {
+        if (!hasChildren()) return null;
+
         int y = children.getFirst().getPosition().y;
         Card returncard = null;
         for (Card child : children) {
@@ -174,6 +227,22 @@ public class Card extends Entity {
 
     public boolean isSiblingOf(Card sibling) {
         return getSiblings().contains(sibling);
+    }
+
+    public void addPartner(Card partner) {
+        partners.add(partner);
+        partner.getPartners().add(this);
+        TreeHandler.drawCardLine(TreeHandler.getCard(Math.min(this.id, partner.getId())), TreeHandler.getCard(Math.max(this.id, partner.getId())), ConnectionType.PARTNER);
+        Renderer.window.getContainer().repaint();
+    }
+
+    public void removePartner(Card partner) {
+        partners.remove(partner);
+        partner.getPartners().remove(this);
+    }
+
+    public List<Card> getPartners() {
+        return partners;
     }
 
     public String getHeader() {
@@ -219,6 +288,14 @@ public class Card extends Entity {
 
     public boolean hasParents() {
         return !parents.isEmpty();
+    }
+
+    public boolean hasChildren() {
+        return !children.isEmpty();
+    }
+
+    public boolean hasPartners() {
+        return !partners.isEmpty();
     }
 
     public List<Card> getParents() {

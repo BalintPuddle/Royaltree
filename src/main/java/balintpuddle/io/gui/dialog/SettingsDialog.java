@@ -1,7 +1,9 @@
 package balintpuddle.io.gui.dialog;
 
+import balintpuddle.io.gui.menu.ColorPicker;
 import balintpuddle.io.gui.menu.OptionPanel;
 import balintpuddle.io.gui.menu.TeamPanel;
+import balintpuddle.io.gui.menu.VerticalPanel;
 import balintpuddle.io.renderer.Renderer;
 import balintpuddle.io.renderer.WindowPanel;
 import balintpuddle.math.Vector2i;
@@ -19,10 +21,10 @@ import java.awt.*;
 public class SettingsDialog implements iDialogInfo {
     private int page;
     private int teamselector;
+    private TeamPanel selectedTeamPanel;
     private JTextField gridfield, namefield, timesuffixfield;
     private JCheckBox showgrid;
-    private JPanel colorvisual;
-    private Color currentColor;
+    private ColorPicker textColorPicker, bgColorPicker;
     private JComboBox lineModesBox;
     private JComboBox<String> newCardTeamBehaviour;
     private static final Logger log = LoggerFactory.getLogger(SettingsDialog.class);
@@ -40,6 +42,7 @@ public class SettingsDialog implements iDialogInfo {
             page = (int) modifiable;
         }
 
+        //CREATING THE NAVBAR ====================================================
         JButton generalbtn = new JButton("General");
         generalbtn.addActionListener(_ -> {
             log.info("Settings: Building 'General' page");
@@ -121,9 +124,10 @@ public class SettingsDialog implements iDialogInfo {
                 options.get(0).add(gridfield);
 
                 showgrid = new JCheckBox("Show grid", Renderer.window.isGridShowing());
+                showgrid.setHorizontalTextPosition(SwingConstants.LEFT);
                 options.get(1).add(showgrid);
 
-                String[] newCardTeamBehaviourList = {"Default", "Last used"};
+                String[] newCardTeamBehaviourList = {"Default team", "Last used"};
                 newCardTeamBehaviour = new JComboBox<>(newCardTeamBehaviourList);
                 options.get(2).add(new JLabel("New card team assignment:"));
                 options.get(2).add(newCardTeamBehaviour);
@@ -191,30 +195,40 @@ public class SettingsDialog implements iDialogInfo {
             topbar.add(createteambtn);
             topbar.add(clearallbtn);
             topbar.setPreferredSize(new Dimension(100, 40));
-            
+
             JPanel listpane = new JPanel();
+            JScrollPane listscroll = new JScrollPane(listpane);
 
             listpane.setLayout(new BoxLayout(listpane, BoxLayout.Y_AXIS));
             listpane.setBackground(Color.LIGHT_GRAY);
-            listpane.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
+            listscroll.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
+            listscroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+            listscroll.getVerticalScrollBar().setUnitIncrement(12);
 
             for (Team team : TeamHandler.teams) {
                 TeamPanel teampanel = new TeamPanel(team);
 
-                teampanel.add(new JLabel(team.getName()));
-
                 JPanel coloricon = new JPanel();
+                coloricon.setBorder(BorderFactory.createLineBorder(Color.BLACK, 1));
+                coloricon.setMinimumSize(new Dimension(30, 30));
                 coloricon.setPreferredSize(new Dimension(30, 30));
+                coloricon.setMaximumSize(new Dimension(30, 30));
                 coloricon.setBackground(team.getColor());
+                teampanel.add(Box.createRigidArea(new Dimension(10, 50)));
                 teampanel.add(coloricon);
+                teampanel.add(Box.createRigidArea(new Dimension(10, 50)));
+                JLabel label = new JLabel(team.getName());
+                label.setFont((new Font("dialog", Font.BOLD, 15)));
+                teampanel.add(label);
+                teampanel.add(Box.createHorizontalGlue());
 
                 JButton editbutton = new JButton("Edit");
                 editbutton.setFocusable(false);
                 editbutton.addActionListener(_ -> {
                     teamselector = TeamHandler.teams.indexOf(teampanel.getTeam());
+                    selectedTeamPanel = teampanel;
                     namefield.setText(team.getName());
-                    currentColor = team.getColor();
-                    colorvisual.setBackground(currentColor);
+                    bgColorPicker.setColor(team.getColor());
                 });
 
                 JButton removebutton = new JButton("Remove");
@@ -229,29 +243,33 @@ public class SettingsDialog implements iDialogInfo {
                     }
                 });
 
+                if (team.getId() == 0) {
+                    removebutton.setEnabled(false);
+                    selectedTeamPanel = teampanel;
+                }
 
                 teampanel.add(editbutton);
+                teampanel.add(Box.createRigidArea(new Dimension(10, 50)));
                 teampanel.add(removebutton);
+                teampanel.add(Box.createRigidArea(new Dimension(20, 50)));
                 listpane.add(teampanel, Component.LEFT_ALIGNMENT);
                 listpane.add(Box.createRigidArea(new Dimension(0, 10)));
             }
-
             leftContainer.add(topbar, BorderLayout.NORTH);
-            leftContainer.add(listpane, BorderLayout.CENTER);
+            leftContainer.add(listscroll, BorderLayout.CENTER);
             
             return leftContainer;
         }
         //RIGHT HALF OF THE PAGE ------------>
         else {
-            JPanel rightContainer = new JPanel(new GridLayout(4, 1, 5, 5));
+            JPanel rightContainer = new JPanel(new BorderLayout(0, 0));
             JPanel properties = new JPanel(new BorderLayout(0, 0));
             JPanel style = new JPanel(new BorderLayout(0, 0));
             JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
-            rightContainer.add(properties);
-            rightContainer.add(style);
-            rightContainer.add(new JPanel());
-            rightContainer.add(actions);
+            rightContainer.add(properties, BorderLayout.NORTH);
+            rightContainer.add(style, BorderLayout.CENTER);
+            rightContainer.add(actions, BorderLayout.SOUTH);
 
             // PROPERTIES --------------------------------------------
             JPanel propTopbar = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -273,33 +291,29 @@ public class SettingsDialog implements iDialogInfo {
             styleTopbar.add(new JLabel("Style"));
             style.add(styleTopbar, BorderLayout.NORTH);
 
-            JPanel styleColor = new JPanel(new FlowLayout(FlowLayout.LEFT));
-            styleColor.add(new JLabel("Color:"));
-            colorvisual = new JPanel();
-            colorvisual.setPreferredSize(new Dimension(30, 30));
-            colorvisual.setBackground(TeamHandler.get(teamselector).getColor());
-            colorvisual.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
-            styleColor.add(colorvisual);
-            currentColor  = TeamHandler.get(teamselector).getColor();
+            VerticalPanel styleColorSection = new VerticalPanel();
 
-            JButton pickcolor = new JButton("Pick Color");
-            pickcolor.addActionListener(_ -> {
-               JColorChooser colorchooser = new JColorChooser();
-               currentColor = JColorChooser.showDialog(null, "Pick Color", colorchooser.getColor());
-               colorvisual.setBackground(currentColor);
-            });
+            //TEAM COLOR OPTION #########################
+            bgColorPicker = new ColorPicker("Background", TeamHandler.get(teamselector).getColor());
 
-            styleColor.add(pickcolor);
+            //TEXT COLOR OPTION ################################
+            textColorPicker = new ColorPicker("Text", TeamHandler.get(teamselector).getColor());
 
-            style.add(styleColor, BorderLayout.CENTER);
+            styleColorSection.add(bgColorPicker);
+            styleColorSection.addGap(10);
+            styleColorSection.add(textColorPicker);
+
+            style.add(styleColorSection, BorderLayout.CENTER);
 
             JButton actionApply = new JButton("Apply Changes");
             actions.add(actionApply);
             actionApply.addActionListener(_ -> {
                Team team = TeamHandler.teams.get(teamselector);
                team.setName(namefield.getText());
-               team.setColor(currentColor);
-               buildPage(1, root);
+               team.setColor(bgColorPicker.getColor());
+
+               selectedTeamPanel.getComponent(1).setBackground(bgColorPicker.getColor());
+                ((JLabel)selectedTeamPanel.getComponent(3)).setText(namefield.getText());
             });
 
             return rightContainer;

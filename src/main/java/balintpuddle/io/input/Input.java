@@ -37,7 +37,7 @@ public class Input implements KeyListener, MouseListener {
 
     public Input() {
         dragging = false;
-        connectionPair = new Card[2];
+        connectionPair = new Card[3];
         movementAxis = new Vector2i(0, 0);
     }
 
@@ -177,15 +177,19 @@ public class Input implements KeyListener, MouseListener {
             if (e.getButton() == 1) {
                 Component component = Renderer.window.getComponentAt(e.getX(), e.getY());
                 if (connectionPair[0] != null) {
-                    if (connectionPair[1] != null) {
-                        connectPairs();
+                    if (connectionPair[2] != null) {
+                        if (connectionPair[1] != null) {
+                            connectToPartners();
+                        } else {
+                            connectPairs();
+                        }
                     }
                     else {
                         if (component instanceof InteractablePanel) {
                             selectedComponent = component;
                             ((BoxPanel) selectedComponent).setHighlighted(true);
 
-                            connectionPair[1] = TreeHandler.getCardByPanel((JPanel) selectedComponent);
+                            connectionPair[2] = TreeHandler.getCardByPanel((JPanel) selectedComponent);
                         }
                     }
                 }
@@ -194,7 +198,12 @@ public class Input implements KeyListener, MouseListener {
                         selectedComponent = component;
                         ((BoxPanel) selectedComponent).setHighlighted(true);
 
-                        connectionPair[0] = TreeHandler.getCardByPanel((JPanel) selectedComponent);
+                        Card card = TreeHandler.getCardByPanel((JPanel) selectedComponent);
+                        if (card.hasPartners()) {
+                            connectionPair[1] = card.getPartners().getFirst();
+                            card.getPartners().getFirst().getPanel().setHighlighted(true);
+                        }
+                        connectionPair[0] = card;
                     }
                 }
             }
@@ -237,23 +246,32 @@ public class Input implements KeyListener, MouseListener {
     }
 
     private static void connectPairs() {
-        TreeHandler.connect(connectionPair[0], connectionPair[1]);
+        TreeHandler.connect(connectionPair[0], connectionPair[2]);
+        resetPairs();
+    }
+
+    private static void connectToPartners() {
+        TreeHandler.connectToPartners(connectionPair[0], connectionPair[1], connectionPair[2]);
         resetPairs();
     }
 
     private static void disconnectPairs() {
-        TreeHandler.disconnect(connectionPair[0], connectionPair[1]);
+        TreeHandler.disconnect(connectionPair[0], connectionPair[2]);
         resetPairs();
     }
 
     public static void resetPairs() {
         if (connectionPair[0] != null) {
-            ((BoxPanel) connectionPair[0].getPanel()).setHighlighted(false);
+            connectionPair[0].getPanel().setHighlighted(false);
             connectionPair[0] = null;
         }
         if (connectionPair[1] != null) {
-            ((BoxPanel) connectionPair[1].getPanel()).setHighlighted(false);
+            connectionPair[1].getPanel().setHighlighted(false);
             connectionPair[1] = null;
+        }
+        if (connectionPair[2] != null) {
+            connectionPair[2].getPanel().setHighlighted(false);
+            connectionPair[2] = null;
         }
     }
 

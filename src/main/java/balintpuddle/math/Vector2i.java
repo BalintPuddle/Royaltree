@@ -13,11 +13,6 @@ public class Vector2i {
         this.y = y;
     }
 
-    public void add(Vector2i value) {
-        this.x += value.x;
-        this.y += value.y;
-    }
-
     public void add(int x, int y) {
         this.x += x;
         this.y += y;
